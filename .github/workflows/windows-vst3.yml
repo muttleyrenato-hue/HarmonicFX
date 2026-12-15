@@ -56,9 +56,20 @@ jobs:
           }
           $project.Save($projectFile)
 
-          & $projucer.FullName --resave $projectFile
-          if ($LASTEXITCODE -ne 0) {
-            throw "Projucer failed to generate the Visual Studio project."
+          $projucerOutput = & $projucer.FullName --resave $projectFile 2>&1
+          $projucerExitCode = $LASTEXITCODE
+          $projucerOutput | ForEach-Object { Write-Output $_ }
+          $solutionFile = Join-Path $env:GITHUB_WORKSPACE "Builds\VisualStudio2026\HarmonicFX.sln"
+          if (-not (Test-Path $solutionFile)) {
+            throw "Projucer did not generate the Visual Studio solution (exit code $projucerExitCode)."
+          }
+
+          $projucerText = $projucerOutput -join [Environment]::NewLine
+          if ($projucerExitCode -ne 0) {
+            if ($projucerText -notmatch "Finished saving: Visual Studio 2026") {
+              throw "Projucer exited with code $projucerExitCode without confirming exporter generation."
+            }
+            Write-Warning "Projucer returned exit code $projucerExitCode after generating the solution; MSBuild will validate it."
           }
 
       - name: Build VST3 Release x64
