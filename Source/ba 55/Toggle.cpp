@@ -4,6 +4,7 @@
 #include "Toggle.h"
 #include <algorithm>
 #include <cmath>
+#include <functional>
 #include <thread>
 #include <vector>
 

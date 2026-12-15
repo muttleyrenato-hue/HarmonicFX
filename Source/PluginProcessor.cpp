@@ -1,7 +1,7 @@
 #include "PluginProcessor.h"
 #include "PluginEditor.h"
 
-HarmonicFxProcessor::HarmonicFxProcessor()
+HarmonicFXAudioProcessor::HarmonicFXAudioProcessor()
     : AudioProcessor (BusesProperties()
           .withInput  ("Input",  juce::AudioChannelSet::stereo(), true)
           .withOutput ("Output", juce::AudioChannelSet::stereo(), true)),
@@ -9,7 +9,7 @@ HarmonicFxProcessor::HarmonicFxProcessor()
 {
 }
 
-juce::AudioProcessorValueTreeState::ParameterLayout HarmonicFxProcessor::createLayout()
+juce::AudioProcessorValueTreeState::ParameterLayout HarmonicFXAudioProcessor::createLayout()
 {
     juce::AudioProcessorValueTreeState::ParameterLayout layout;
     layout.add (std::make_unique<juce::AudioParameterFloat>("oddEven",  "Odd/Even", juce::NormalisableRange<float>(-1.f, 1.f, 0.001f), 0.f));
@@ -26,20 +26,20 @@ juce::AudioProcessorValueTreeState::ParameterLayout HarmonicFxProcessor::createL
     return layout;
 }
 
-void HarmonicFxProcessor::prepareToPlay (double sampleRate, int)
+void HarmonicFXAudioProcessor::prepareToPlay (double sampleRate, int)
 {
     chain.prepare (sampleRate);
     setLatencySamples (chain.latency());
 }
 
-bool HarmonicFxProcessor::isBusesLayoutSupported (const BusesLayout& layouts) const
+bool HarmonicFXAudioProcessor::isBusesLayoutSupported (const BusesLayout& layouts) const
 {
     if (layouts.getMainOutputChannelSet() != layouts.getMainInputChannelSet()) return false;
     auto set = layouts.getMainOutputChannelSet();
     return set == juce::AudioChannelSet::mono() || set == juce::AudioChannelSet::stereo();
 }
 
-void HarmonicFxProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer&)
+void HarmonicFXAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer&)
 {
     juce::ScopedNoDenormals noDenormals;
 
@@ -62,9 +62,9 @@ void HarmonicFxProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::
         chain.processMono (buffer.getWritePointer(0), n);
 }
 
-juce::AudioProcessorEditor* HarmonicFxProcessor::createEditor() { return new HarmonicFxEditor (*this); }
+juce::AudioProcessorEditor* HarmonicFXAudioProcessor::createEditor() { return new HarmonicFXAudioProcessorEditor (*this); }
 
-void HarmonicFxProcessor::getStateInformation (juce::MemoryBlock& destData)
+void HarmonicFXAudioProcessor::getStateInformation (juce::MemoryBlock& destData)
 {
     auto tree = vts.copyState();
     juce::String os; for (int i=0;i<5;++i) os << order[i] << ",";
@@ -73,7 +73,7 @@ void HarmonicFxProcessor::getStateInformation (juce::MemoryBlock& destData)
     tree.writeToStream (stream);
 }
 
-void HarmonicFxProcessor::setStateInformation (const void* data, int sizeInBytes)
+void HarmonicFXAudioProcessor::setStateInformation (const void* data, int sizeInBytes)
 {
     auto tree = juce::ValueTree::readFromData (data, sizeInBytes);
     if (tree.isValid())
@@ -85,4 +85,4 @@ void HarmonicFxProcessor::setStateInformation (const void* data, int sizeInBytes
     }
 }
 
-juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter() { return new HarmonicFxProcessor(); }
+juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter() { return new HarmonicFXAudioProcessor(); }

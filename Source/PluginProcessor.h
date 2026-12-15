@@ -2,10 +2,10 @@
 #include <JuceHeader.h>
 #include "HarmonicChain.h"
 
-class HarmonicFxProcessor : public juce::AudioProcessor
+class HarmonicFXAudioProcessor : public juce::AudioProcessor
 {
 public:
-    HarmonicFxProcessor();
+    HarmonicFXAudioProcessor();
 
     void prepareToPlay (double sampleRate, int samplesPerBlock) override;
     void releaseResources() override {}
@@ -42,5 +42,5 @@ public:
 private:
     juce::AudioProcessorValueTreeState::ParameterLayout createLayout();
     hfx::HarmonicChain chain;
-    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (HarmonicFxProcessor)
+    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (HarmonicFXAudioProcessor)
 };

@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: MPL-2.0
  * Copyright (C) 2026 swtdr34mz (BA-55) */
 #include "Art.h"
+#include <algorithm>
 #include <cmath>
 #include <functional>
 #include <map>

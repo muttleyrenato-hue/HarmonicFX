@@ -5,7 +5,7 @@
               pluginCharacteristicsValue="pluginWantsMidiIn" pluginVST3Category="Fx">
   <MAINGROUP id="kFTrTK" name="HarmonicFX">
     <GROUP id="{BCB0FC84-8079-83DB-CC6F-D58CE0C72FAB}" name="Source">
-      <FILE id="oFnDt8" name="HarmonicChain.h" compile="0" resource="0" file="../HarmonicChain/HarmonicChain/HarmonicChain/Source/HarmonicChain.h"/>
+      <FILE id="oFnDt8" name="HarmonicChain.h" compile="0" resource="0" file="Source/HarmonicChain.h"/>
       <FILE id="Jq16HJ" name="PluginProcessor.cpp" compile="1" resource="0"
             file="Source/PluginProcessor.cpp"/>
       <FILE id="NQ1jXT" name="PluginProcessor.h" compile="0" resource="0"
@@ -13,6 +13,16 @@
       <FILE id="N8QYaX" name="PluginEditor.cpp" compile="1" resource="0"
             file="Source/PluginEditor.cpp"/>
       <FILE id="K0AUXI" name="PluginEditor.h" compile="0" resource="0" file="Source/PluginEditor.h"/>
+      <FILE id="ArtCpp" name="Art.cpp" compile="1" resource="0" file="Source/ba 55/Art.cpp"/>
+      <FILE id="ArtHdr" name="Art.h" compile="0" resource="0" file="Source/ba 55/Art.h"/>
+      <FILE id="TogCpp" name="Toggle.cpp" compile="1" resource="0" file="Source/ba 55/Toggle.cpp"/>
+      <FILE id="TogHdr" name="Toggle.h" compile="0" resource="0" file="Source/ba 55/Toggle.h"/>
+      <FILE id="Michroma" name="Michroma-Regular.ttf" compile="0" resource="1"
+            file="Source/ba 55/Michroma-Regular.ttf"/>
+      <FILE id="FiraSans" name="FiraSans-SemiBold.ttf" compile="0" resource="1"
+            file="Source/ba 55/FiraSans-SemiBold.ttf"/>
+      <FILE id="Monoton" name="Monoton-Regular.ttf" compile="0" resource="1"
+            file="Source/ba 55/Monoton-Regular.ttf"/>
     </GROUP>
   </MAINGROUP>
   <MODULES>
