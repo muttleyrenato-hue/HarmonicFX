@@ -1,0 +1,79 @@
+name: Windows x64 VST3
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-2025-vs2026
+    steps:
+      - name: Check out HarmonicFX
+        uses: actions/checkout@v4
+
+      - name: Check out JUCE 9.0.7
+        uses: actions/checkout@v4
+        with:
+          repository: juce-framework/JUCE
+          ref: 9.0.7
+          path: JUCE
+
+      - name: Set up MSBuild
+        uses: microsoft/setup-msbuild@v2
+
+      - name: Build Projucer
+        shell: pwsh
+        run: |
+          msbuild JUCE\extras\Projucer\Builds\VisualStudio2026\Projucer.sln `
+            /m /p:Configuration=Release /p:Platform=x64 /verbosity:minimal
+
+      - name: Generate Visual Studio project
+        shell: pwsh
+        run: |
+          $projucer = Get-ChildItem JUCE\extras\Projucer\Builds\VisualStudio2026 `
+            -Filter Projucer.exe -File -Recurse | Select-Object -First 1
+          if ($null -eq $projucer) {
+            throw "Projucer.exe was not produced by the JUCE build."
+          }
+
+          $projectFile = Join-Path $env:GITHUB_WORKSPACE "HarmonicFX.jucer"
+          [xml] $project = Get-Content $projectFile -Raw
+          foreach ($modulePath in $project.SelectNodes("//MODULEPATH")) {
+            $modulePath.SetAttribute("path", "JUCE/modules")
+          }
+          $project.Save($projectFile)
+
+          & $projucer.FullName --resave $projectFile
+          if ($LASTEXITCODE -ne 0) {
+            throw "Projucer failed to generate the Visual Studio project."
+          }
+
+      - name: Build VST3 Release x64
+        shell: pwsh
+        run: |
+          msbuild Builds\VisualStudio2026\HarmonicFX.sln `
+            /m /p:Configuration=Release /p:Platform=x64 /verbosity:minimal
+
+      - name: Locate VST3 bundle
+        id: vst3
+        shell: pwsh
+        run: |
+          $plugin = Get-ChildItem Builds\VisualStudio2026 -Filter HarmonicFX.vst3 `
+            -Directory -Recurse | Select-Object -First 1
+          if ($null -eq $plugin) {
+            throw "The HarmonicFX.vst3 bundle was not produced."
+          }
+          if (-not (Test-Path (Join-Path $plugin.FullName "Contents\x86_64-win"))) {
+            throw "The VST3 bundle does not contain the Windows x64 binary."
+          }
+          "path=$($plugin.FullName)" >> $env:GITHUB_OUTPUT
+
+      - name: Upload VST3 artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: HarmonicFX-Windows-x64-VST3
+          path: ${{ steps.vst3.outputs.path }}
+          if-no-files-found: error
