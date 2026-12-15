@@ -40,9 +40,19 @@ jobs:
           }
 
           $projectFile = Join-Path $env:GITHUB_WORKSPACE "HarmonicFX.jucer"
+          $modulesDirectory = Join-Path $env:GITHUB_WORKSPACE "JUCE\modules"
+          if (-not (Test-Path (Join-Path $modulesDirectory "juce_core\juce_core.h"))) {
+            throw "The JUCE checkout does not contain its modules directory."
+          }
+          $modulesDirectory = (Resolve-Path $modulesDirectory).Path
+
           [xml] $project = Get-Content $projectFile -Raw
           foreach ($modulePath in $project.SelectNodes("//MODULEPATH")) {
-            $modulePath.SetAttribute("path", "JUCE/modules")
+            $modulePath.SetAttribute("path", $modulesDirectory)
+          }
+          # Use exporter paths because the runner has no user-level Projucer module configuration.
+          foreach ($module in $project.SelectNodes("//MODULES/MODULE")) {
+            $module.SetAttribute("useGlobalPath", "0")
           }
           $project.Save($projectFile)
 
