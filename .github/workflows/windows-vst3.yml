@@ -56,9 +56,25 @@ jobs:
           }
           $project.Save($projectFile)
 
-          $projucerOutput = & $projucer.FullName --resave $projectFile 2>&1
-          $projucerExitCode = $LASTEXITCODE
-          $projucerOutput | ForEach-Object { Write-Output $_ }
+          $projucerStdout = Join-Path $env:RUNNER_TEMP "projucer-stdout.txt"
+          $projucerStderr = Join-Path $env:RUNNER_TEMP "projucer-stderr.txt"
+          $projucerProcess = Start-Process -FilePath $projucer.FullName `
+            -ArgumentList @("--resave", "`"$projectFile`"") `
+            -Wait -PassThru `
+            -RedirectStandardOutput $projucerStdout `
+            -RedirectStandardError $projucerStderr
+          $projucerExitCode = $projucerProcess.ExitCode
+          $projucerOutput = @()
+          foreach ($outputFile in @($projucerStdout, $projucerStderr)) {
+            if (Test-Path $outputFile) {
+              $output = Get-Content $outputFile -Raw
+              if ($output) {
+                $projucerOutput += $output
+                Write-Output $output
+              }
+              Remove-Item $outputFile
+            }
+          }
           $solutionFile = Join-Path $env:GITHUB_WORKSPACE "Builds\VisualStudio2026\HarmonicFX.sln"
           if (-not (Test-Path $solutionFile)) {
             throw "Projucer did not generate the Visual Studio solution (exit code $projucerExitCode)."
